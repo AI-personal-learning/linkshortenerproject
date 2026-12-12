@@ -42,7 +42,7 @@ function GetStartedButton({ size }: { size?: 'default' | 'lg' }) {
   return (
     <Suspense>
       <Show when="signed-out">
-        <SignUpButton>
+        <SignUpButton mode="modal">
           <Button size={size}>Get started for free</Button>
         </SignUpButton>
       </Show>
