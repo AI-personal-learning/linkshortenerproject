@@ -7,6 +7,7 @@ import { ModeToggle } from '@/components/mode-toggle'
 import { ThemeProvider } from '@/components/theme-provider'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
+import { Toaster } from '@/components/ui/sonner'
 import './globals.css'
 
 const geistSans = Geist({
@@ -59,6 +60,7 @@ export default function RootLayout({
             </header>
             <Separator />
             {children}
+            <Toaster />
           </ClerkProvider>
         </ThemeProvider>
       </body>

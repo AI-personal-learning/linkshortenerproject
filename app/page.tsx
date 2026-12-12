@@ -1,5 +1,6 @@
 import { Show, SignUpButton } from '@clerk/nextjs'
 import { BarChart3, ShieldCheck, Zap, type LucideIcon } from 'lucide-react'
+import Link from 'next/link'
 import { Suspense } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -38,9 +39,32 @@ const steps = [
   { title: 'Share it', description: 'Copy your new short link and send it anywhere.' },
 ]
 
-function GetStartedButton({ size }: { size?: 'default' | 'lg' }) {
+function GetStartedButton({
+  size,
+  showSignedInActions,
+}: {
+  size?: 'default' | 'lg'
+  showSignedInActions?: boolean
+}) {
   return (
     <Suspense>
+      {showSignedInActions && (
+        <Show when="signed-in">
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Button size={size} nativeButton={false} render={<Link href="/dashboard" />}>
+              Go to dashboard
+            </Button>
+            <Button
+              variant="outline"
+              size={size}
+              nativeButton={false}
+              render={<Link href="/#how-it-works" />}
+            >
+              See how it works
+            </Button>
+          </div>
+        </Show>
+      )}
       <Show when="signed-out">
         <SignUpButton mode="modal">
           <Button size={size}>Get started for free</Button>
@@ -63,7 +87,7 @@ export default function Home() {
             Turn long, unwieldy URLs into short links that are easy to share,
             and manage them all from one clean dashboard.
           </p>
-          <GetStartedButton size="lg" />
+          <GetStartedButton size="lg" showSignedInActions />
         </section>
 
         <Separator />
@@ -92,7 +116,7 @@ export default function Home() {
 
         <Separator />
 
-        <section className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-6 py-20">
+        <section id="how-it-works" className="mx-auto flex w-full max-w-5xl scroll-mt-4 flex-col gap-10 px-6 py-20">
           <h2 className="text-center text-3xl font-semibold tracking-tight">
             How it works
           </h2>
