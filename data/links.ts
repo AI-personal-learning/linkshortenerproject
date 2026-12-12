@@ -61,3 +61,13 @@ export async function deleteLink(id: number, userId: string): Promise<boolean> {
     .returning({ id: linksTable.id });
   return deleted.length > 0;
 }
+
+export async function getLinkByShortCode(shortCode: string): Promise<Link | null> {
+  const [link] = await db
+    .select()
+    .from(linksTable)
+    .where(eq(linksTable.shortCode, shortCode))
+    .limit(1);
+
+  return link ?? null;
+}
