@@ -4,7 +4,23 @@ const originalUrl = z
   .string()
   .trim()
   .max(2048, "The URL is too long")
-  .pipe(z.url({ protocol: /^https?$/, error: "Enter a valid http(s) URL" }));
+  .pipe(
+    z
+      .url({ protocol: /^https?$/, error: "Enter a valid http(s) URL" })
+      // Reject embedded credentials (https://trusted.com@evil.com/...), which
+      // make a link look like it points to a different host than it does.
+      .refine(
+        (value) => {
+          try {
+            const { username, password } = new URL(value);
+            return username === "" && password === "";
+          } catch {
+            return false;
+          }
+        },
+        { error: "URLs with embedded credentials are not allowed" },
+      ),
+  );
 
 const shortCode = z
   .string()

@@ -24,6 +24,12 @@ export async function GET(
     return new NextResponse("Link not found", { status: 404 });
   }
 
+  // Never redirect to URLs with embedded credentials (phishing vector such as
+  // https://trusted.com@evil.com); covers rows stored before validation existed
+  if (destination.username !== "" || destination.password !== "") {
+    return new NextResponse("Link not found", { status: 404 });
+  }
+
   // 307 keeps browsers from caching the redirect permanently
   return NextResponse.redirect(destination, 307);
 }

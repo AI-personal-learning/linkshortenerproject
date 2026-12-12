@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, ne } from "drizzle-orm";
+import { and, count, desc, eq, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { linksTable } from "@/db/schema";
 
@@ -12,6 +12,14 @@ export async function getLinksByUserId(userId: string): Promise<Link[]> {
     .from(linksTable)
     .where(eq(linksTable.userId, userId))
     .orderBy(desc(linksTable.createdAt));
+}
+
+export async function countLinksByUserId(userId: string): Promise<number> {
+  const [row] = await db
+    .select({ total: count() })
+    .from(linksTable)
+    .where(eq(linksTable.userId, userId));
+  return row?.total ?? 0;
 }
 
 // Returns undefined when the short code is already taken.

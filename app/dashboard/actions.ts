@@ -5,6 +5,7 @@ import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import {
+  countLinksByUserId,
   deleteLink as deleteLinkRecord,
   insertLink,
   isShortCodeTaken,
@@ -20,6 +21,9 @@ import {
   type UpdateLinkInput,
 } from "./schemas";
 
+// Per-user cap on stored links, to prevent database exhaustion and mass
+// creation of redirect URLs for spam/phishing.
+const MAX_LINKS_PER_USER = 100;
 const MAX_GENERATION_ATTEMPTS = 5;
 const SHORT_CODE_TAKEN = "This short code is already taken";
 
@@ -41,6 +45,13 @@ export async function createLink(input: CreateLinkInput): Promise<ActionResult> 
   const parsed = createLinkSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   const { originalUrl, shortCode } = parsed.data;
+
+  if ((await countLinksByUserId(userId)) >= MAX_LINKS_PER_USER) {
+    return {
+      success: false,
+      error: `You have reached the limit of ${MAX_LINKS_PER_USER} links. Delete an existing link to create a new one`,
+    };
+  }
 
   if (shortCode) {
     const link = await insertLink({ userId, originalUrl, shortCode });
