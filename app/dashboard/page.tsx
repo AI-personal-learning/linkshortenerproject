@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { DeleteLinkDialog } from "@/components/delete-link-dialog";
 import { LinkFormDialog } from "@/components/link-form-dialog";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardAction,
@@ -98,8 +99,21 @@ async function LinksCard() {
                   <TableCell className="font-medium">
                     /{link.shortCode}
                   </TableCell>
-                  <TableCell className="max-w-xs truncate">
-                    {link.originalUrl}
+                  <TableCell className="max-w-xs">
+                    <Button
+                      variant="link"
+                      className="h-auto max-w-full px-0"
+                      nativeButton={false}
+                      render={
+                        <a
+                          href={link.originalUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        />
+                      }
+                    >
+                      <span className="truncate">{link.originalUrl}</span>
+                    </Button>
                   </TableCell>
                   <TableCell>
                     {link.createdAt.toLocaleDateString("en-US", {
